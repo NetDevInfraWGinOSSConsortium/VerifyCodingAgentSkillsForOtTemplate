@@ -20,6 +20,7 @@
 - また、Web画面については、ヘッダ、左メニュー、コンテンツ構成になっているので、このボタンはコンテンツのフッタ部に出るようにする。
 - Web画面の日付の入力項目は `<input type="date">` を使う（WebForms は `TextBox` の `TextMode="Date"`）。
   - 入力途中の値（年だけ入れた等。`validity.badInput`）はブラウザが空として送るので、画面のscriptで送信を止め、形式の違反として項目の直下に出す（未入力として扱わない）。
+  - 送信を止める画面のscriptの検証は、フレームワークの送信の処理（二重送信の防止・処理中ダイアログの `Fx_OnSubmit`。MVC はフォームの onsubmit に付ける。WebForms は `FxDoubleTransmissionCheck` が on のとき基底クラスがフォームの onSubmit に付ける）より先に行い、止めたときはそれを呼ばない（先に呼ぶと、送信済みの印と処理中ダイアログが残り、応答が来ないので消えず、以後の送信もできない）。
 - 共通メッセージ領域には、同時に当たるメッセージをすべて出す（1 つに絞らない）。
   - 1 件を 1 行にし、エラー → 警告 → 情報の順に並べる。同じ種類の中の順は定めない（テストは順に依らずに確かめる）。同じ文言は重ねて出さない。
   - 種類は行ごとに区別する（Web画面は行ごとの class。各フレームワークの節）。
@@ -34,6 +35,8 @@
   - メッセージ・ダイアログ：ShowOKMessageDialog
   - 確認ダイアログ：ShowYesNoMessageDialog
   - 子画面表示：ShowModalScreen
+
+- 二重送信の防止：構成の `FxDoubleTransmissionCheck` を on にする（基底クラスがフォームの onSubmit に `return Fx_OnSubmit();` を付ける）。
 
 - 共通メッセージ領域のメッセージは、種類を class で区別する：エラーは `text-danger`、警告は `text-warning`、情報は `text-info`。
 - 一覧表示は `GridView`（`DataSource` にバインド）を使用する。

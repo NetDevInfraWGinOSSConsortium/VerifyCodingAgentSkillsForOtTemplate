@@ -39,6 +39,9 @@ metadata:
 
 **不正操作防止（Request Ticket）・二重送信防止・画面遷移制御・ブラウザ/ウィンドウ別 Session 領域は Web Forms 専用**（`BaseController` のみが生成・検出）。**MVC には無い**（`MyBaseMVController` は該当エラーが来たらセッションを解放しない防御コードだけを持つ）。
 → MVC では **CSRF は .NET 標準のアンチフォージェリ、二重送信/リロードは PRG・冪等化トークン**で自前対応する（`opentouryo-app-design/references/illegal-operation-prevention.md`）。
+→ ただし**多重クリックの抑止は JS の `Fx_OnSubmit`（`common.js`）を MVC でも使う**：機能トランザクションを起動するフォームの送信（ページ移動を伴う POST）は **`onsubmit = "return Fx_OnSubmit();"`**（2 回目に `false`）。
+  配布サンプル（`Crud1`・`Crud2`）は `return` が無く、処理中ダイアログを出すだけで止めない（実測）。script の検証で止めるときは検証の後に呼び、`false` なら `preventDefault`。止めたときは呼ばない（ダイアログが残り以後送れない。実測）。
+  Ajax（`fetch` 等）は `Fx_OnSubmit` の対象外だが、機能トランザクションを起動するなら送信中は 2 回目を送らない（script で送信中の印を持つ）。
 **例外＝キャッシュ制御（`FxCacheControl`）は MVC でも効く**（`MyBaseMVController`/`Core` が no-cache ヘッダを付与。`references/cache-control.md`）。
 
 ## 実装場所
