@@ -60,8 +60,9 @@ Git 操作は人が手動で行う。
 - バグの修正で Issue を閉じる（`fixed #NNN`）なら、見つけた手段を `Found-By: <手段> [<補足>]`（複数なら行を分ける）。
   手段：`spec-check`（原典・仕様の確認）／`type-review`（型ごと・類似不良の見直し）／`test-added`（テストを足して）／
   `test-failure`（既存のテスト・CI の失敗）／`review-other-model`／`review-same-model`／`static-analysis`／
-  `downstream`（利用する側の作業）／`upstream`（ライブラリの変更の波及）／`user-report`。
-  **見つけた経緯は推測で埋めない**（そのセッションで分からなければ人に聞く）。機能の追加には付けない。
+  `downstream`（利用する側の作業）／`upstream`（ライブラリの変更の波及）／`user-report`／`none`（機能の追加など、当たる手段が無い `fixed`）。
+  リポジトリ独自の語は `individual:<語>`（`rules.psd1` の `IndividualVocabulary` にある語だけ）。
+  **見つけた経緯は推測で埋めない**（そのセッションで分からなければ人に聞く）。
 - テストの期待値を変える（テストの削除・Skip / Ignore の追加・根拠の削除など）なら `Expectation-Change: <理由>`。
   理由には根拠の Issue 番号（`#NNN`）か仕様の節を書く。**文面を提案したら、コミットの前に突き合わせ役（サブエージェント
   `opentouryo-expectation-reviewer`。検出器と一緒に入る）に、対象とメッセージのファイルだけを渡して回し**、結果を報告に書く
@@ -94,7 +95,9 @@ Git 操作は人が手動で行う。
 
 - 書くのは主のセッションだけ。形は同じ場所の `AGENT-DASHBOARD.sample.md`（最初に作るときに読む）。セッションごとの節で、自分の節だけを書く直前に読み直して書き換える
 - 書き直すのは、作業の始まりと終わり・サブ エージェントを呼んだときと報告を受けたとき・人に聞いたときと答えを受けたとき（時刻はそのとき取る）
-- 終わったら自分の節を「終了」にし、次に始めたら終了した節を消す（人への依頼が残る節は、消さずに人に確かめる）
+- **新しいものを上に**：書き直すたびに、自分の節をファイルの先頭（タイトルの直下）へ移す。節は「今」だけを持ち、前の状態は消す（経過は Issue・コミット・決定のレポートに書く）
+- **人への依頼・意思決定は、会話を読んでいない人がその節だけで動ける形に書く**：対象は固有の名前（#番号と題名・sha と件名・パス）、作業の中の呼び名（段の番号・案の記号）とほかの節への参照を使わない、人がすることはそのまま打てる・押せる形、答え方の文面を添える
+- 終わったら、人への依頼が残っていなければ自分の節を消し、残っていれば「終了」にする。次に始めたら、「終了」の節の依頼が済んだかを人に確かめて消す
 
 ### マシン/ユーザ全体に残る変更は `SETUP-CHANGES.md` に記録する
 
@@ -323,8 +326,8 @@ MS ツールチェーン起因で**「ビルドは通るのに壊れる／静か
 
 **利用可能なスキルは各 `SKILL.md` の `description` から自動的に認識される**ので、この文書に一覧は持たない
 （配置先：`.claude/skills/`〔Claude Code〕/ `.github/skills/`〔Copilot〕/ `.agents/skills/`〔agents〕）。
-**全スキルの一覧と「使いどころ」**（用途別に分類）は README を参照：
-<https://github.com/OpenTouryoProject/OpenTouryoCodingAgentAssets/blob/main/README.md>（「スキル一覧」節）。
+**全スキルの一覧と「使いどころ」**（用途別に分類）は次を参照：
+<https://github.com/OpenTouryoProject/OpenTouryoCodingAgentAssets/blob/main/docs/skills.md>。
 
 ## 参考資料
 
