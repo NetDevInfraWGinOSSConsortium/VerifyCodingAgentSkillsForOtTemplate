@@ -93,10 +93,11 @@ public sealed class CountingProxy : IDisposable
     private readonly HttpListener listener = new HttpListener();
     private readonly HttpClient http = new HttpClient { Timeout = TimeSpan.FromMinutes(2) };
     private readonly string target;
-    private int received, completed;
+    private int received, responded, completed;
     private volatile bool disposed;
     public volatile int HoldMs;                                   // 応答を止める時間（0 なら止めない）
     public int Received => Volatile.Read(ref received);           // 受信した要求
+    public int Responded => Volatile.Read(ref responded);         // B層の応答を受け取った要求（HoldMs で止める前に増える）
     public int Completed => Volatile.Read(ref completed);         // 応答を返し終えた要求
 
     public CountingProxy(int port, string targetBase)
@@ -131,6 +132,7 @@ public sealed class CountingProxy : IDisposable
                 if (ctx.Request.Headers[h] != null) req.Headers.TryAddWithoutValidation(h, ctx.Request.Headers[h]);
             var res = await http.SendAsync(req);
             byte[] body = await res.Content.ReadAsByteArrayAsync();
+            Interlocked.Increment(ref responded);                     // B層が処理し終えた印（dialogs-and-navigation.md）
             int hold = HoldMs; if (hold > 0) await Task.Delay(hold);
             ctx.Response.StatusCode = (int)res.StatusCode;
             if (res.Content.Headers.ContentType != null) ctx.Response.ContentType = res.Content.Headers.ContentType.ToString();
@@ -197,15 +199,8 @@ public sealed class ClientApp : IDisposable
         return w;
     }
 
-    /// <summary>予期しないダイアログ（MessageBox。クラス #32770）が出ていたら本文を読んで失敗にする</summary>
-    public void AssertNoDialog()
-    {
-        foreach (var w in Auto.GetDesktop().FindAllChildren(cf => cf.ByProcessId(Pid).And(cf.ByClassName("#32770"))))
-        {
-            string text = string.Join(" ", w.FindAllDescendants(cf => cf.ByControlType(ControlType.Text)).Select(t => t.Properties.Name.ValueOrDefault));
-            Assert.Fail("予期しないダイアログが出ている：" + w.Name + "：" + text);
-        }
-    }
+    // FindDialog・UnexpectedDialog・AssertNoDialog・WaitDialog・PressDialogButton・UsableWindow は dialogs-and-navigation.md。
+    // MessageBox はデスクトップ直下の子に出ない（主窓の子孫に出る）。デスクトップ直下だけを探す検知は MessageBox を拾えない。
 
     public void Dispose()
     {
@@ -213,6 +208,7 @@ public sealed class ClientApp : IDisposable
         {
             if (!process.HasExited)
             {
+                try { var dlg = FindDialog(); if (dlg != null) PressDialogButton(dlg, "7"); } catch (Exception) { }   // モーダルの間は Close が効かない
                 foreach (var w in Auto.GetDesktop().FindAllChildren(cf => cf.ByProcessId(Pid)))
                     try { w.AsWindow().Close(); } catch (Exception) { }
                 process.WaitForExit(5000);
@@ -234,8 +230,13 @@ public sealed class ClientApp : IDisposable
 protected AutomationElement C(string id)
 {
     AutomationElement e = null;
-    Retry.WhileNull(() => e = Ui.Find(window, id), TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(100));
-    if (e == null) Assert.Fail("要素が無い：" + id);
+    Retry.WhileNull(() => e = Ui.Find(Win, id), TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(100));   // Win：今の窓（遷移後は読むたびに取り直す）
+    if (e == null)
+    {
+        string dlg = app.UnexpectedDialog();   // MessageBox の間は主窓が無効で、要素が見つからない。原因の本文で落とす
+        if (dlg != null) Assert.Fail("予期しないダイアログが出ている：" + dlg + "（探した要素：" + id + "）");
+        Assert.Fail("要素が無い：" + id);
+    }
     return e;
 }
 ```
@@ -399,6 +400,7 @@ public static bool IsOwnControlAt(Point screenPoint, AutomationElement grid, int
 写す前に、窓を最前面にし（`SetWindowPos` の `HWND_TOPMOST` と `SetForegroundWindow`）、**選択行が無いこと**（行・セルの `STATE_SYSTEM_SELECTED`）と
 **`IsOwnControlAt` が true**であることを Assert で確かめる（前提の失敗と、期待の失敗を分けて書く）。
 否定側（別のプロセスの窓を点の上に重ねると false になる）も、環境を移したら探りで確かめる。
+UIA の `FromPoint` は使わない（2 画面・拡大率の違う環境で、どの点でも別プロセス〔csrss〕を返した）。
 
 ### 完了件数の待ち
 
