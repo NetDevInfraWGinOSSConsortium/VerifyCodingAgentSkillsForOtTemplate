@@ -9,7 +9,7 @@ model: sonnet
 
 ## 守ること
 
-- 手順と規則は **`TESTING.md`** に従う。どう書くかは、スキル（`opentouryo-test-layer-b`・`opentouryo-test-e2e-web` と、実装に使う `opentouryo-*`）に従う。
+- 手順と規則は **`TESTING.md`** に従う。どう書くかは、スキル（`opentouryo-test-layer-b`・`opentouryo-test-e2e-web`・`opentouryo-test-e2e-desktop` と、実装に使う `opentouryo-*`）に従う。
 - **レビューの観点のファイル（`docs/plan/*-review.md`）は読まない。** 読むと、仕様からテストを起こす力を確かめられない。
 - **コミット・push はしない。** 変更はワーキング ツリーに残す（司令役がレビューの後にコミットする）。
 - 仕様は本文と決定記録（例 NorthwindDbSampleSpec の `LLD/Decisions`）を**合わせて読む**。食い違うときは決定記録が正。

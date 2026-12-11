@@ -31,6 +31,7 @@
 | --- | --- | --- |
 | **B層のルート メソッドの単体テスト** | `DoBusinessLogic(<MethodName>)` の境界で、引数 → 戻り値・DB の状態・業務エラー（`ErrorFlag`・メッセージ ID）・システム エラー | スキル `opentouryo-test-layer-b` |
 | **画面の E2E**（Web） | 実際のブラウザで、トリガー → 画面の状態・メッセージ・遷移・ボタンの活性 | スキル `opentouryo-test-e2e-web` |
+| **画面の E2E**（Windows Forms） | 実際に起動した exe を UI オートメーション（FlaUI・UIA3）で操作し、トリガー → 画面の状態・メッセージ・ボタンの活性 | スキル `opentouryo-test-e2e-desktop` |
 
 
 **先頭に、起こした仕様の版を書く**（例 `起こした仕様の版：NorthwindDbSampleSpec@6545f92`。仕様がリポジトリならそのコミット、文書なら版や日付）。
@@ -126,5 +127,5 @@ Expectation-Change: <何が・なぜ変わったか（変わった仕様の ID�
 ## 6. エージェントへの指示
 
 - 段 1・段 2 の成果物は、**レビュー役の承認を待ってから**次の段へ進む。仕様の決定は、**人の GO を待つ**（決まるまで、そのケースを作らない）。
-- 段 4 では、テストのファイル（`<Webプロジェクト名>.Tests/`・`<Webプロジェクト名>.E2ETests/`・`Shared/WSServer_sample.Tests/`）を編集しない。編集が要ると判断したら、理由を書いて止まる。
+- 段 4 では、テストのファイル（`<Webプロジェクト名>.Tests/`・`<Webプロジェクト名>.E2ETests/`・`<クライアントのプロジェクト名>.E2ETests/`・`Shared/WSServer_sample.Tests/`）を編集しない。編集が要ると判断したら、理由を書いて止まる。
 - コミット メッセージの文案を出すときは、`AGENTS.md` の「コミット メッセージの文案」に従う（期待値の変更があれば `Expectation-Change:`）。

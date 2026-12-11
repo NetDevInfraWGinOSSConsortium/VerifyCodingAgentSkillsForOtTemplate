@@ -45,7 +45,7 @@ Issue: #NNN（GitHub の Issue が無ければ、要件を書いた文書のパ�
    | D層（Dao・SQL の定義ファイル） | `opentouryo-layer-d`、`opentouryo-dao-*` のうち該当するもの、`opentouryo-query-definition` |
    | 設定・メッセージ・ログ | `opentouryo-config`、`opentouryo-message`、`opentouryo-logging` |
    | 認証・Web API | `opentouryo-auth`、`opentouryo-webapi-*` のうち該当するもの |
-   | テスト | `opentouryo-test-layer-b`、`opentouryo-test-e2e-web` |
+   | テスト | `opentouryo-test-layer-b`、`opentouryo-test-e2e-web`、`opentouryo-test-e2e-desktop` |
 
    表に無い部品は、`.claude/skills/` の各 `description` から該当するスキルを探して読む。読んだスキルは、見た範囲に書く。
 5. **仕様を読む**（`docs/spec/` にあれば）：差分に出てくる根拠の ID（`EV-*`・`VAL-*`・`ERR-*`・`DEC-*` など）は**すべて、仕様の本文と決定記録で読む**（食い違えば決定記録が正）。
