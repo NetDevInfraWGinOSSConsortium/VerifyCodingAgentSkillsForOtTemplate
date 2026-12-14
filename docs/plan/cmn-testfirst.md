@@ -82,7 +82,7 @@ P層が違っても B層・D層は 1 つ（`Shared\`）。**B層とそのテス�
 - **着手のときに、DB のコンテナ（例 `localservicesondocker-sqlserver-1`）が既にあれば、再起動の方針を確かめ（`docker inspect -f "{{.HostConfig.RestartPolicy.Name}}" <コンテナ>`）、`no` なら `docker update --restart unless-stopped <コンテナ>` にする**。
   Docker の側の出来事でコンテナが止まっても、人を待たずに戻るようにするため。再起動ではデータはコンテナの中に残る（`docker compose down` で消えるのは変わらない）。
   マシンに残る変更なので `SETUP-CHANGES.md` に書く。人に上げなくてよい。
-- **各段の始めに、DB が動いていること（コンテナならその状態）とテストのデータの件数を確かめる**。DB が止まっていたら下のとおり起こし、起こせなければ、または DB が無ければ（コンテナを作り直すと消える）、人に上げて止まる。
+- **各段の始めに、DB が動いていること（コンテナならその状態）とテストのデータの件数を確かめる**。LocalServicesOnDocker のコンテナなら、状態は `%OT_LSOD_PATH%\tools\Show-Services.ps1 <サービス> -NoPause` で見る（読み取り専用。コンテナの状態・DB の準備・localhost への到達を出す）。同じフォルダの `Start-Services.ps1`・`Reboot-Services.ps1` は、準備できないコンテナや指定によっては作り直し、DB を消しうるので使わない。DB が止まっていたら下のとおり起こし、起こせなければ、または DB が無ければ（コンテナを作り直すと消える）、人に上げて止まる。
   事故でテストのデータが残っていたら、残った行と消す SQL を決定のレポートに書いてから消す。
   **Docker の CLI が daemon に繋がらなくても、DB に接続でき件数が取れれば、DB は動いているとみなす。**
 - **セッションを状態サーバに置く Web のケース（`Web.config` の `sessionState` が `mode="StateServer"`）では、各段の始めに ASP.NET State Service（`aspnet_state`）が Running かも確かめる**（止まっているとログインの先の画面で落ちる）。
