@@ -82,13 +82,13 @@ P層が違っても B層・D層は 1 つ（`Shared\`）。**B層とそのテス�
 - **着手のときに、DB のコンテナ（例 `localservicesondocker-sqlserver-1`）が既にあれば、再起動の方針を確かめ（`docker inspect -f "{{.HostConfig.RestartPolicy.Name}}" <コンテナ>`）、`no` なら `docker update --restart unless-stopped <コンテナ>` にする**。
   Docker の側の出来事でコンテナが止まっても、人を待たずに戻るようにするため。再起動ではデータはコンテナの中に残る（`docker compose down` で消えるのは変わらない）。
   マシンに残る変更なので `SETUP-CHANGES.md` に書く。人に上げなくてよい。
-- **各段の始めに、DB が動いていること（コンテナならその状態）とテストのデータの件数を確かめる**。LocalServicesOnDocker のコンテナなら、状態は `%OT_LSOD_PATH%\tools\Show-Services.ps1 <サービス> -NoPause` で見る（読み取り専用。コンテナの状態・DB の準備・localhost への到達を出す）。同じフォルダの `Start-Services.ps1`・`Reboot-Services.ps1` は、準備できないコンテナや指定によっては作り直し、DB を消しうるので使わない。DB が止まっていたら下のとおり起こし、起こせなければ、または DB が無ければ（コンテナを作り直すと消える）、人に上げて止まる。
+- **各段の始めに、DB が動いていること（コンテナならその状態）とテストのデータの件数を確かめる**（状態の見方と、DB を消しうるので使わないスクリプトは、スキル `opentouryo-dev-environment` の 3 節）。DB が止まっていたら下のとおり起こし、起こせなければ、または DB が無ければ（コンテナを作り直すと消える）、人に上げて止まる。
   事故でテストのデータが残っていたら、残った行と消す SQL を決定のレポートに書いてから消す。
   **Docker の CLI が daemon に繋がらなくても、DB に接続でき件数が取れれば、DB は動いているとみなす。**
 - **セッションを状態サーバに置く Web のケース（`Web.config` の `sessionState` が `mode="StateServer"`）では、各段の始めに ASP.NET State Service（`aspnet_state`）が Running かも確かめる**（止まっているとログインの先の画面で落ちる）。
-  止まっていれば、OpenTouryo のサービスの bat（`%OT_OTR_PATH%\root\files\tools\Services\aspnet_state-stat.bat`）で起こす（無ければ `Start-Service aspnet_state`。管理者の権限が要る。起こせなければ人に上げて止まる）。登録されていなければ人に上げて止まる。
+  止まっていれば、`opentouryo-dev-environment` の 4 節のとおり起こす（管理者の権限が要る）。起こせない・登録されていなければ人に上げて止まる。
 - **DB に接続できず、Docker の CLI も daemon に繋がらないときは、コンテナの実行環境（Rancher Desktop・Docker Desktop など）が起動しているかを見る**（マシンの再起動の後に起きる）。
-  起動していなければ起動し（Rancher Desktop なら、OpenTouryo のサービスの bat の `%OT_OTR_PATH%\root\files\tools\Services\rancher_desktop-reboot.bat` を `Start-Process` で別の窓に起動する。標準入力を渡して流さない〔中の `timeout` が待たずに抜け、強制終了に進む〕。終わりの `pause` で窓が残る）、`docker version` が通るまで待ってから、DB のコンテナを `docker start <コンテナ>` で起こし、件数を確かめてから進める。合わせて 10 分で起こせなければ人に上げて止まる。
+  `opentouryo-dev-environment` の 4 節のとおり、実行環境を起こし、DB のコンテナを `docker start <コンテナ>` で起こして、件数を確かめてから進める。合わせて 10 分で起こせなければ人に上げて止まる。
   **`docker compose` などでコンテナを作り直さない**（DB が消える）。
 - **あわせて、テストのプロセス（`iisexpress`・`testhost`・`dotnet test`・`vstest.console`）が残っていないことを確かめる**（段の始めには、この回の役のテストも終わっている）。
   残っていたら、コマンド ラインを見て、次のとおり扱う。

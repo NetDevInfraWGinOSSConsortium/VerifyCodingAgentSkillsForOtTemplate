@@ -79,11 +79,13 @@ Copy-Item .\_RepoPaths.csv .\RepoPaths.csv        # 手元の配置が既定と�
 
 - **登録した後は、コンソール・Visual Studio・エージェントを開き直す**（開いているプロセスには反映されない）。
 - 見る：`[Environment]::GetEnvironmentVariable('OT_OTR_PATH', 'User')`。**環境変数が無いとき、場所を推測で探さない**（人に聞くか、登録してもらう）。
-- `RepoPaths` と次節の `Services`・`Monitor` は、**OpenTouryo の develop にある**（リリースの版に無ければ、develop を clone する）。
+- `RepoPaths` と次節の `Monitor`・`rancher_desktop-reboot.bat` は、**OpenTouryo の develop にだけある**（リリースの版〔03-20 まで〕には無い。要るなら develop を clone する）。
 
 ## 3. 開発機で使えるツール
 
 ### OpenTouryo の `root\files\tools\Services`（サービスを起こす・止める）
+
+リリースの版（03-20 まで）は `root\files\bat` にある（`aspnet_state`・`sqlsvr-xe` の bat だけ）。develop で `tools\Services` に移った。
 
 | bat | すること | 注意 |
 | --- | --- | --- |
