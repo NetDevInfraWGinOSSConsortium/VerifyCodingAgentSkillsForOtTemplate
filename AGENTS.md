@@ -111,7 +111,7 @@ Git 操作は人が手動で行う。
 - **リポジトリ外のファイル/ディレクトリ**（例：短い作業ルート `C:\otr\` の作成 → 削除可）
 - **PATH / レジストリ / ソフトウェア導入**（例：long path 有効化 `LongPathsEnabled=1` → `0`、VS Build Tools 導入）
 
-これらを伴うスキル：`opentouryo-project-setup-build`（③）／`opentouryo-project-setup-config`（⑥⑦）／`opentouryo-base2-customize`。
+これらを伴うスキル：`opentouryo-dev-environment`（開発機のソフトウェア・環境変数・サービス）／`opentouryo-project-setup-build`（③）／`opentouryo-project-setup-config`（⑥⑦）／`opentouryo-base2-customize`。
 
 ### その他のポリシー
 
@@ -300,7 +300,7 @@ MS ツールチェーン起因で**「ビルドは通るのに壊れる／静か
 
 <!-- TODO: このプロジェクト固有の具体的なコマンドを埋める。ランタイム別の一般則は下記。 -->
 
-- ビルド: net48 は msbuild（非 SDK csproj・VS Build Tools 前提）、net10.0 は `dotnet build`
+- ビルド: net48 は msbuild（非 SDK csproj・VS Build Tools 前提）、net10.0 は `dotnet build`。開発機に入れるもの・環境変数・止まった DB やサービスの起こし方は `opentouryo-dev-environment`
 - テスト: B層の単体テストは NUnit（`<Webプロジェクト名>.Tests`）。net10.0 は `dotnet test <csproj>`、net48 は MSBuild で組んで `dotnet test <csproj> --no-build`（`opentouryo-test-layer-b`）。画面の E2E は NUnit・Playwright（`<Webプロジェクト名>.E2ETests`。`opentouryo-test-e2e-web`）、Windows Forms は NUnit・FlaUI（`<クライアントのプロジェクト名>.E2ETests`。`opentouryo-test-e2e-desktop`）
 - 実行: TODO
 
