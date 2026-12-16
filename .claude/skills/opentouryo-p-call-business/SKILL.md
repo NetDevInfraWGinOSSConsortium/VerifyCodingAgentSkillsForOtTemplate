@@ -41,6 +41,8 @@ P→B には**2経路**があり、**既定は処理方式で決まる**（ど�
 | **`new LayerB().DoBusinessLogic(pv, iso)` 直呼び** | **Web（WebForms・MVC）** | **per-call で指定可**（`iso` 引数。同一プロセスでクライアント側が決める） | ✕（B層クラスへ直接参照） |
 | **`CallController.Invoke(サービス論理名, pv)`** | **3層C/S（リッチクライアント／WS）** | **クライアントからは指定しない**（下記＝サーバ側で決める） | ○（論理名解決でインプロセス⇄WS をコード無変更で切替） |
 
+- **リモート（Web サービス）は net48 専用。net10.0 の `CallController` はインプロセスだけ**（`BinarySerialize` が無い。ほかの protocol は `FrameworkException`）。
+
 - **`Invoke` に分離レベル引数が無いのは「制約」でなく設計。** 3層C/S ではP層（クライアント）とB層（サーバ）が分離するので、
   **分離レベルはサーバ側の関心事**。CallController／WS の入口は B層を常に **`iso=User`** で呼び（`CallController.cs` L366・
   `FxController.cs`・`WCFTCPSvcForFx.cs`）、実際の分離レベルは**サーバ側で決める**——親クラス2 `MyFcBaseLogic.UOC_ConnectionOpen` の
