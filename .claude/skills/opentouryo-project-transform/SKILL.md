@@ -9,7 +9,7 @@ metadata:
 
 # プロジェクトの変形（セットアップ後のリストラクチャ）
 
-<!-- 執筆者メモ（Claude Code は読み込み時に除去）：
+<!-- 執筆者メモ：
      ディスパッチャ＝薄い受付。重い手順は references/<sub>.md（budget-free）へ。
      現状の subcommand は minimize（テスト除去・最小化）と ws-decouple（2層化）の2本。
      いずれも手順は WebForms_Sample 前提で裏取り済み。将来の変形（認証方式差し替え等）や

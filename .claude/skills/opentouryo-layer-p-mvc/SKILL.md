@@ -53,16 +53,9 @@ metadata:
 | 画面コード親クラス2 | `MyBaseMVController` | `MyBaseMVControllerCore` + `MyMVCCoreFilterAttribute` | **不可**（バイナリ提供） |
 | 画面コードクラス | 上記を継承したコントローラ | 同左 | **可**（ここに実装する） |
 
-親クラス1・2 はビルド後のバイナリで提供されるため修正できない。以下の親クラス2 に関する記述は
-**挙動を理解するためのもの**。
+以下の親クラス2 の記述は**挙動を理解するためのもの**。
 
-<!--
-  注意: BaseMVController / BaseMVControllerCore の XML doc コメントは
-  「画面コード親クラス２」となっているが、名前空間が Touryo.Infrastructure.Framework.Presentation
-  （＝フレームワーク層）なので親クラス1。My* 版からのコピペ漏れと思われる。
-  Web Forms（BaseController=親1 / MyBaseController=親2）と
-  リッチクライアント（BaseControllerWin=親1 / MyBaseControllerWin=親2）は注記が正しい。
--->
+<!-- 執筆者メモ：BaseMVController(Core) の XML doc は「親クラス２」だが、名前空間が Framework なので親クラス1（My* からのコピペ漏れ）。 -->
 
 ## コントローラの書き方
 
@@ -125,8 +118,7 @@ new XxxParameterValue(screenId, controlId, methodName, actionType, user)
 | 結果前後 | `OnResultExecuting` / `OnResultExecuted` | — |
 | 例外処理 | `OnException` を `override` | **`MyMVCCoreFilterAttribute`**（`IExceptionFilter`） |
 
-Core の `MyBaseMVControllerCore` には `[MyMVCCoreFilter()]` 属性が付いており、例外処理は
-そちらへ分離されている。
+Core は `[MyMVCCoreFilter()]` 属性へ例外処理を分離している。
 
 net48 の `MyBaseMVController` は `View()` も `override` している。**アクセスログ
 （`----->>` = ビューへ入る）を出すためで、ビューの動作自体は変えていない**（`base.View()` の
@@ -309,8 +301,5 @@ GetConfigParameter.InitConfiguration(configuration);
 - **`this.UserInfo` の null チェックを書く** — 必ず埋まる。未認証時は `UserName` が `"未認証"`
 - **アクションメソッドで例外を `catch` してエラー画面へ遷移する** — 親クラス2 が行う
 - **業務例外を `catch` する** — 戻り値で返る（`opentouryo-exception` 参照）
-- **net48 で `web.config` の `<authorization>` を消して `[Authorize]` だけにする** — 二段構え
-- **Core で `FormsAuthentication` を使う** — 存在しない
-- **Core で `Request.UserHostAddress` を使う** — 存在しない。`GetClientIpAddress` を使う
-- **Core で `_AddHttpContextAccessor()` / `_UseHttpContextAccessor()` を呼び忘れる** —
-  `UserInfoHandle` が動かない。コンパイルは通る
+- **ランタイムの差を取り違える**（上の「差（まとめ）」）— net48 は `<authorization>` と `[Authorize]` の二段構え。Core に `FormsAuthentication`・
+  `Request.UserHostAddress` は無く、`_AddHttpContextAccessor()` / `_UseHttpContextAccessor()` を忘れてもコンパイルは通る

@@ -11,9 +11,7 @@ metadata:
 
 > 📋 **コピー元**：`references/snippets.md`（B/D/P層 UOC override・addControlEvent・引数戻り値/例外定数）。
 
-<!-- 執筆者メモ（Claude Code は読み込み時に除去）：纏め者向けスキル。読者はアプリ開発者ではない。
-     first-cut は「どこを・どう直し・どうビルド/配布するか」の地図＋差し込み点＋境界に絞る。
-     クラス個別の詳細は Frameworks/Infrastructure/Business のソースを読む（project-policy と対）。 -->
+<!-- 執筆者メモ：地図＋差し込み点＋境界に絞る。クラス個別の詳細はソースを読ませる（project-policy と対）。 -->
 
 ## このスキルの読者と適用範囲
 
@@ -97,7 +95,7 @@ metadata:
 3. 生成された `OpenTouryo.Business.dll`（2CS を直したなら `OpenTouryo.Business.RichClient.dll` も）を導入プロジェクトへ配布
    （`opentouryo-project-setup-build` のベンダ先 `OpenTouryoAssemblies\Build_*`）。
 4. 依存アプリを再ビルドして反映。**破壊的変更（シグネチャ・挙動）は全依存アプリに波及**する。
-   反映確認（バイナリ走査）のエンコード注意は下の「面」チェックリスト＋`references/snippets.md`。
+   反映確認（バイナリ走査）のエンコード注意は `references/snippets.md`。
 
 ## バージョン管理（オーバーレイ ＋ 固定タグ）
 
@@ -159,12 +157,9 @@ metadata:
 
 ## やってはいけないこと
 
-- **親クラス2 のソースを丸ごと取り込んで、アプリを親クラス2 ソースから直接ビルドする（`ProjectReference` 化）**
-  — 親クラス2 は DLL に固めて参照する。バージョン管理するのは**修正差分（`base2-overlay/`）だけ**（上記）
-- **複数アプリで親クラス2 をそれぞれ勝手に分岐させる** — 共有するなら纏め者の専用リポジトリに一元化する
+- **親クラス2 のソースを丸ごと取り込んで `ProjectReference` でビルドする・展開物を直接編集して放置する・アプリごとに勝手に分岐させる**
+  — DLL に固めて参照し、残すのは `base2-overlay/` だけ。共有するなら纏め者の専用リポジトリ（上記）
 - **親クラス1（`Framework` / `Public`）を直して辻褄合わせ** — バイナリ提供が前提。触らない
-- **Temp の展開物（`project-setup` の副産物）を直接編集して放置する** — 修正は `base2-overlay/` に残す
-  （展開ツリーへの適用はビルド スクリプトが行う）
 - **破壊的変更を告知なく入れる** — 依存アプリの再ビルドが要る。影響範囲を見てから
 - **差し込み点の選択肢を固定4択に畳んで落とす**（実測：`%1/%2`・Web API 認証等が脱落）— 上表を**全部**提示、
   UI が絞るなら番号付きリストで（AGENTS.md「選択肢は間引かない」の複製＝AGENTS.md 欠落時も効く）

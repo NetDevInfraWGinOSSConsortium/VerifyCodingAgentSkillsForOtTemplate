@@ -17,7 +17,6 @@ metadata:
 仕組みは提供せず、Web では **.NET の認証・セッション維持の仕組みと組み合わせて使う**。
 
 このスキルは、その「ユーザ情報の保持」と「.NET の認証との組み合わせ方」を扱う。
-OpenTouryo を使う全アプリケーションが対象。
 
 - 認可（権限チェック）→ P層 の親クラス2 に実装箇所がある（P層のスキルを参照）
 - 設定値の読み方 → `opentouryo-config`
@@ -145,16 +144,7 @@ Session が有効
 
 ### P層フレームワークごとの差異
 
-<!--
-  ■ 執筆者向け：分配は完了済み（このスキルは約4,950トークンで目安5,000内）。
-    各方式の実装詳細は P層スキルへ分配した:
-      Web Forms  → opentouryo-layer-p-webforms-screen
-      MVC / Core → opentouryo-layer-p-mvc（net48 / net10.0 のランタイム差として1スキル）
-      WinForms   → opentouryo-layer-p-winforms-screen（static ユーザ情報）
-    この節（下の比較表と ①②③ の要約）は「どのスキルを読めばよいか」の地図として意図的に残す。
-    MyUserInfo / UserInfoHandle・ユーザ情報の流れ・「.NET 認証＋OpenTouryo ユーザ情報の両方が必要」
-    という原則は3方式共通なのでこのスキルが本体。
--->
+<!-- 執筆者メモ：方式ごとの実装は P層スキルへ分配済み。この節は読む先の地図として残す（3 方式共通の原則はこのスキルが本体）。 -->
 
 **② の `MyUserInfo` + `UserInfoHandle` は3方式で共通。① の .NET 側だけが違う。**
 
@@ -179,9 +169,7 @@ Session が有効
 ### ① Web Forms（net48）
 
 **詳細は `opentouryo-layer-p-webforms-screen` を参照。** ログイン画面の実装例、`web.config` の
-構成をそちらに記述している。
-
-要点だけ再掲する。
+構成をそちらに記述している。要点：
 
 - **Forms 認証**。`web.config` の `<authentication mode="Forms">` + `<authorization>` で設定する
 - ログイン画面は `IsNoSession = true` をコンストラクタで設定し、`UOC_FormInit` で
@@ -193,9 +181,7 @@ Session が有効
 ### ② MVC（net48）／③ ASP.NET Core MVC（net10.0）
 
 **詳細は `opentouryo-layer-p-mvc` を参照。** 実装例、`web.config` と `Startup.cs` の構成、
-net48 と net10.0 の差をそちらに記述している。
-
-要点だけ再掲する。
+net48 と net10.0 の差をそちらに記述している。要点：
 
 - **net48 MVC は Forms 認証**。`web.config` の記述は Web Forms と同一。認可は
   `<authorization>` と `[Authorize]` の二段構え
@@ -246,12 +232,7 @@ public ActionResult Login()
 
 Core だけ `Clear()` なのは、`ISession` に `Abandon()` が無いため。
 
-<!--
-  注意: Core のサンプル（Samples4NetCore の HomeController.Login）では
-  FxSessionAbandon() の呼び出しが**コメントアウトされている**（98行目・152行目）。
-  net48 MVC のサンプルでは有効（95行目・142行目）。
-  Core で意図的に外しているのか、移植時の漏れなのかは不明。
--->
+<!-- 執筆者メモ：Core のサンプル（Samples4NetCore の HomeController.Login 98・152 行目）は FxSessionAbandon() がコメントアウト（net48 MVC は有効）。意図か漏れかは不明。 -->
 
 ## OAuth2 / OIDC / SAML2 について
 
@@ -288,26 +269,19 @@ WPF は P層フレームワークを持たないため、ユーザ情報の保�
 
 - **セッションから直接ユーザ情報を読む** — `UserInfoHandle` を経由する。
   ランタイム差（JSON シリアライズの有無）を吸収している
-- **`MyUserInfo` に項目を足そうとする** — 親クラス2 はバイナリで提供される。
+- **`MyUserInfo` に項目を足す・`UserInfo` / `MyUserInfo` を編集する** — どちらもバイナリで提供される親クラス（ソースが無い）。
   既存の項目を使うか、引数クラスで渡す
 - **net48 向けコードで `GetUserInformation<T>()` を使う** — core 系専用。逆も同様
 - **B層で `UserInfoHandle` からユーザ情報を取る** — 引数クラス経由で受け取る。
   B層がセッション（＝ P層の関心事）に依存してはならない
 - **P層で毎回 `UserInfoHandle.GetUserInformation()` を呼ぶ** — 親クラス2 が取得済み。
   コントローラの `this.UserInfo` を使う
-- **`UserInfo` / `MyUserInfo` を編集しようとする** — どちらもバイナリで提供される親クラス。
-  ソースが無い
 - **ログインで .NET 側のサインインだけ、または `SetUserInformation` だけを書く** — 両方必要。
   サインインだけだと `UserName` / `IPAddress` しか復元されず、プロジェクト固有の項目が欠ける。
   `SetUserInformation` だけだと認証状態が維持されない
 - **`this.UserInfo` の null チェックを書く** — 親クラス2 が必ず埋める。
   未認証時は `UserName` が `"未認証"` になる（null ではない）
-- **P層フレームワークを取り違える** — Web Forms / MVC（net48）は **Forms 認証**、
-  ASP.NET Core MVC は **Cookie 認証**。`FormsAuthentication` は Core に存在しない
+- **P層フレームワークを取り違える** — Forms 認証は net48（Web Forms・MVC）だけ。Core MVC では `FormsAuthentication`・
+  `Request.UserHostAddress` が無く、`_AddHttpContextAccessor()` / `_UseHttpContextAccessor()` を忘れると `UserInfoHandle` が動かない（上の要点）
 - **net48 MVC で `web.config` の `<authorization>` を消して `[Authorize]` だけにする** —
   両方使う二段構え。`<authorization>` は Web Forms と同一の設定で、サイト全体に効く
-- **Core MVC で `Request.UserHostAddress` を使う** — 存在しない。`GetClientIpAddress` を使う
-- **Core MVC で `_AddHttpContextAccessor()` / `_UseHttpContextAccessor()` を呼び忘れる** —
-  `UserInfoHandle` が `MyHttpContext.Current.Session` に依存しているため動かない
-- **OpenTouryo が認証機構そのものを提供すると考える** — 認証状態の維持は .NET の仕組みを使う。
-  OpenTouryo が持つのは認証済みユーザ情報の保持
