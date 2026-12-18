@@ -1,6 +1,6 @@
 # 入力の操作と、編集できる一覧（実測）
 
-`SKILL.md` の「操作と読み取り」「待ち」を補う。実測は OpenTouryoProject/OpenTouryoCodingAgentAssets#22 の 35 回目（Windows Server 2025・リモート デスクトップ・FlaUI 5.0.0〔UIA3〕）。`DataGridView` は同じ部品の小さな画面で測った。値の確定と `VK_DOWN` は小さな画面で測り、実クライアントの受注詳細〔登録・編集〕の E2E でも使った。
+`SKILL.md` の「操作と読み取り」「待ち」を補う。実測は OpenTouryoProject/OpenTouryoCodingAgentAssets#22 の 35 回目（Windows Server 2025・リモート デスクトップ・FlaUI 5.0.0〔UIA3〕）。`DataGridView` は同じ部品の小さな画面で測った。値の確定と `VK_DOWN` は小さな画面で測り、実クライアントの受注詳細〔登録・編集〕の E2E でも使った。36 回目に、実クライアントの明細入力表（データ バインディングした編集できる `DataGridView`）で測り直した（下の「実クライアントで分かったこと」）。
 
 ## 編集できる `DataGridView`
 
@@ -8,13 +8,24 @@
 | --- | --- | --- |
 | 行・セルを読む | 通る | 行は役割が行。セルは `DataItem`（`ValuePattern`・`LegacyIAccessible`。`Value` は表示の文字）。`SKILL.md` の一覧の読み方（行の `LegacyIAccessible` の `Value` を `;` で区切る）がそのまま使える |
 | テキスト列のセルに入れる | 通る | セルの `ValuePattern.SetValue` で値が入り、`CellValueChanged` が起きる |
-| コンボボックス列のセルを選ぶ | 通る | セルの `ValuePattern.SetValue("<表示の文字>")` で選択が替わる |
+| コンボボックス列のセルを選ぶ | 通る（値の型による） | セルの `ValuePattern.SetValue("<表示の文字>")` で選択が替わる。ただし値（`ValueMember`）の列が文字列だと、選択肢に在る値でも表示が空になり、選択は替わらない（int の列なら替わり、選択肢に無い文字は `FormatException` で拒まれる。36 回目） |
 | ボタン列のセルを押す | 通る | セルの `Invoke()` で `CellContentClick` が起きる |
 | セル・行の `ErrorText` を読む | **読めない** | `LegacyIAccessible` の `Description`・`Help`、UIA の `HelpText`・`ItemStatus` のどれにも出ない |
 | コンボボックス列の選択肢の一覧を読む | **読めない** | セルのレベルでは選択肢が出ない |
 | ボタン列の行ごとの非活性を読む | **読めない** | 非活性を表す値が出ない |
+| 読み取り専用のセルを見分ける | 通る | 実クライアントでは全セルが `Invoke` に対応し、読み取り専用のセルは `ValuePattern.IsReadOnly` が true（小さな画面の測りと違った）。入力できるかは `IsReadOnly` と、`Invoke` で編集コントロールが出るかで読む |
 
 - **読めないものは、目で見る確認に回す。画面の作り（コントロールの種類・バインディング）を、テストの都合で変えない。** 期待のうち読めるもの（セルの値・合計・共通メッセージ領域・DB の値）は E2E で確かめる。
+
+## 実クライアントで分かったこと（36 回目）
+
+- **利用者に近い経路**：セルを `Invoke` して編集コントロールを出し、それに `SetValue`＋`VK_RETURN`（打って確定）か、`VK_DOWN` 1 回（選んで確定）。セルへの UIA の `SetValue` だけでは `CellValueChanged` しか起きず、編集の状態（`CellValidating`・`CellEndEdit`）を通らない。
+- **空の選択肢（値 `DBNull`）は確定されない**：`SetValue("")` でも、利用者のキー操作（`VK_UP` で空まで戻し、Enter・セルを出る）でも替わらない。作りの側で空の値を 0 にし `CellParsing` で直すと確定できた（`opentouryo-winforms-crud-screens`）。
+- **キーで端へ動かせない**：編集コントロール（コンボボックス）への `VK_HOME`・`VK_PRIOR` は選択を動かさない。ドロップダウンを開いた後（F4）の Home・Enter は別の値になった。
+- **`LB_SETCURSEL`・`CB_SETCURSEL` は代わりにならない**：選択の変更の通知を送らず、`CurrentCellDirtyStateChanged` → `CommitEdit` → `CellValueChanged` の経路を通らない。
+- **同期で B層を呼ぶ作りでは、呼び出しの間 UIA が待たされる**：呼び出しの間の状態（ボタンの非活性など）を読めない。読むときは、読んだ直後に中継の完了件数がまだ増えていないことを確かめ、増えていたら `Inconclusive` にする。
+- **中継の完了件数は、応答を書いて閉じた後に数える**：画面の表示が変わった直後には、まだ数えられていないことがある。件数を基準に読むときは、受信件数と完了件数が等しくなるのを待つ。
+- 読めない所（行削除の灰色・選択肢の一覧・`ErrorText`・空へ戻す操作）は、上の表のとおり目で見る確認に回し、作りは変えない。
 
 ## 値の確定（`Leave`・`Validated`）
 

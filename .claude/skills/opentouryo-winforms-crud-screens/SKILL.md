@@ -36,7 +36,11 @@ RowState バッチの中核は `opentouryo-batch-update`、B層呼び出しと**
 - **[追加] はグリッド外の通常ボタン**（`UOC_btnAdd_Click`）＝空行 `dt.NewRow()`＋`dt.Rows.Add()`＝**Added**。
 - **★ `DataGridViewButtonColumn`（グリッド内ボタン列）はフレームワークの自動結線対象外**（`btn` 接頭辞の `UOC_btn…_Click` にならない）。付けるなら `DataGridView.CellContentClick` で `e.ColumnIndex`/`e.RowIndex` を見て自前で分岐する（`opentouryo-layer-p-winforms-event`）。**そもそも行内ボタンは原則不要**（上記）なので、まず不要と判断する。
 - **★ FK 列を `DataGridViewComboBoxColumn`（DDL 列）にするなら `DataError` を握りつぶす**——セル値が `NULL` やマスタ（データソース）に無い値の行で **`DataError` が起き画面に例外ダイアログが出る**。`dgv.DataError += (s, e) => e.ThrowException = false;` で抑止する（マスタ関連項目を DDL 化する仕様だと必ず踏む）。
-- **★ 保留中の編集は `CommitGridEdits()` で確定してから**［追加］/［削除］/バッチ更新・**確認ダイアログの前**に進む。`DataGridView.EndEdit()` は**セルの編集しか確定せず**、
+- **DDL 列の値（`ValueMember`）の型は、バインドするデータのキーの型にそろえる**（表示の文字と値の型を混ぜない。変換は保存の詰めの 1 か所で済む）。
+- **DDL 列に空の選択肢を置くなら、利用者がキーで空へ戻して確定できる作りにする**——値 `DBNull` の項目は確定されなかった（実測）。空の値を 0 などにし、`CellParsing` で空の表示をその値に直す。
+- **B層を呼ぶ間に表を無効にしたら、有効に戻した後にフォーカスと今のセル（`CurrentCell`）を表へ戻す**——無効にするとフォーカスは次のコントロールへ飛ぶ（操作の位置を失い、Enter・Space で意図しないボタンを押す）。
+- **表の下に違反の文を並べるなら、件数に合わせて領域を伸ばし、下のコントロールと重ねない。** `AutoScroll` の中で位置を書き直すときは、スクロールの分（`AutoScrollPosition`）を足す。
+- **★ 保留中の編集は `CommitGridEdits()` で確定してから**［追加］/［削除］/バッチ更新・変更あり判定・**確認ダイアログの前**に進む。`DataGridView.EndEdit()` は**セルの編集しか確定せず**、
   行（`DataRowView`）の保留編集は `CurrencyManager.EndCurrentEdit()`（`BindingSource.CurrencyManager`）まで確定しない＝呼ばずに進むと入力が失われる（実測）。実装は `references/snippets.md`。
 - **編集中の `DataTable` はフォームのフィールド（メンバ変数）に保持する。** Web のような **Session／`DTTables` JSON 化は不要**（プロセス内オブジェクトをそのまま持てる＝`RowState`・`Original` とも保たれる）。
 - **ダイアログは WinForms ネイティブ**：確認＝`MessageBox.Show(…, MessageBoxButtons.YesNo)`／通知＝`MessageBox.Show(…)`。詳細・子画面は `Form2 dlg = new Form2(); DialogResult r = dlg.ShowDialog(this);`。
