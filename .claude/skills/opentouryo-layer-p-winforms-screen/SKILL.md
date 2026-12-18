@@ -144,6 +144,7 @@ B層の呼び出しと、**2CS 特有の手動トランザクション制御**�
 
 - **WPF でこのスキルを使う** — WPF は P層フレームワークを持たない。B層・D層のみ利用する
 - **グリッド編集に Web 流の行内 [更新]/[削除] ボタンを持ち込む** — `DataGridView` は自動バインドで読み戻し不要＝行内 [更新] 不要・削除は Delete キーで可（上節・`opentouryo-batch-update`）。Web 仕様を字句どおり WinForms に適用しない
+- **DB を更新するボタンを `AcceptButton`（Enter）に割り当てる** — 入力の途中の Enter で更新が走る（確認の無い更新では取り返せない）。DB を更新しない「閉じる」は `CancelButton`（Esc）にしてよい（#22 の 38 回目）
 - **`UserInfoHandle` を使う** — Web 系の仕組み。`MyBaseControllerWin.UserInfo`（static）を使う
 - **親クラス1・親クラス2 を修正する** — バイナリ提供。画面コードクラスに実装する
 - **`opentouryo-auth` のセッション／認証チケットの話を持ち込む** — リッチクライアントは

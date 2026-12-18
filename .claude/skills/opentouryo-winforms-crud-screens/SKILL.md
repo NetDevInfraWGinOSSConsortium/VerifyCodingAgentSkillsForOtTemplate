@@ -34,7 +34,7 @@ RowState バッチの中核は `opentouryo-batch-update`、B層呼び出しと**
 - **★ 行内 [更新] ボタンは不要**（編集が即 `DataTable` に入るため）。**行削除も標準の Delete キーで可**（バインド経由＝`DataRowView.Delete()`＝`Deleted`。`Rows.Remove` ではない）＝
   **[削除] ボタンも原則不要**。**発見可能性・アクセシビリティのために [削除] ボタンを足すことはある**（その場合、下記のとおり `DataGridViewButtonColumn` は自動結線外＝素の `CellContentClick` で拾う）。
 - **[追加] はグリッド外の通常ボタン**（`UOC_btnAdd_Click`）＝空行 `dt.NewRow()`＋`dt.Rows.Add()`＝**Added**。
-- **★ `DataGridViewButtonColumn`（グリッド内ボタン列）はフレームワークの自動結線対象外**（`btn` 接頭辞の `UOC_btn…_Click` にならない）。付けるなら `DataGridView.CellContentClick` で `e.ColumnIndex`/`e.RowIndex` を見て自前で分岐する（`opentouryo-layer-p-winforms-event`）。**そもそも行内ボタンは原則不要**（上記）なので、まず不要と判断する。
+- **★ `DataGridViewButtonColumn`（グリッド内ボタン列）はフレームワークの自動結線対象外**（`btn` 接頭辞の `UOC_btn…_Click` にならない）。付けるなら `DataGridView.CellContentClick` で `e.ColumnIndex`/`e.RowIndex` を見て自前で分岐する（`opentouryo-layer-p-winforms-event`）。**そもそも行内ボタンは原則不要**（上記）なので、まず不要と判断する。 B層を呼ぶなら、`CellContentClick` から隠しボタンの `DoClick()` で UOC に渡す（行の識別はフィールド。`opentouryo-layer-p-winforms-event`「隠しボタンで B層を呼ぶときの作り」）。
 - **★ FK 列を `DataGridViewComboBoxColumn`（DDL 列）にするなら `DataError` を握りつぶす**——セル値が `NULL` やマスタ（データソース）に無い値の行で **`DataError` が起き画面に例外ダイアログが出る**。`dgv.DataError += (s, e) => e.ThrowException = false;` で抑止する（マスタ関連項目を DDL 化する仕様だと必ず踏む）。
 - **DDL 列の値（`ValueMember`）の型は、バインドするデータのキーの型にそろえる**（表示の文字と値の型を混ぜない。変換は保存の詰めの 1 か所で済む）。
 - **DDL 列に空の選択肢を置くなら、利用者がキーで空へ戻して確定できる作りにする**——値 `DBNull` の項目は確定されなかった（実測）。空の値を 0 などにし、`CellParsing` で空の表示をその値に直す。

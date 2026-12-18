@@ -56,7 +56,7 @@ Web の E2E（`opentouryo-test-e2e-web`）の Windows Forms 版である。B層�
 | 一覧（`DataGridView`）を読む | **列見出し**：Table パターンの `ColumnHeaders` の `Name`。**行**：役割が行（`ROLE_SYSTEM_ROW`・名前「行 N」）の子の **LegacyIAccessible の `Value`**（`;` 区切り。NULL は `(Null)`） | `AsDataGridView()`・Grid の `GetItem` は使えない。読みは try で囲む。**列数と `;` の数が合わない行は失敗にする** |
 | 列見出し・リンクの文字・送信中の 2 回目を押す | **`PostMessage`（`WM_LBUTTONDOWN`・`UP`）でハンドルの窓のクライアント座標を押す** | 見出しの `Invoke` は `ColumnHeaderMouseClick` を起こさない。実マウスは隠れると届かない。メッセージは隠れても届き、塞がっていても積まれ、非活性には反応しない |
 | Enter（仕様がキー操作を決めているとき） | **`PostMessage`（`WM_KEYDOWN`・`WM_KEYUP`・`VK_RETURN`）** | 前面・フォーカスに頼らない。既定ボタン（`AcceptButton`）の処理も起こる |
-| 描画の色（行の強調など） | **`PrintWindow`（`PW_CLIENTONLY`＋`PW_RENDERFULLCONTENT`）で描かせ、範囲の最頻の色を比べる**（相対） | 隠れていても写る。写す前に**選択行が無いこと**と、**点の窓が自分のそのコントロールであること**（Win32 の `WindowFromPoint`・呼ぶ間だけ per-monitor DPI。UIA の `FromPoint` は別プロセスを返した）を確かめる |
+| 描画の色（行の強調など） | **`PrintWindow`（`PW_CLIENTONLY`＋`PW_RENDERFULLCONTENT`）で描かせ、範囲の最頻の色を比べる**（相対） | 隠れていても写る。写す前に**選択行が無いこと**と、**点の窓が自分のそのコントロールであること**（Win32 の `WindowFromPoint`・呼ぶ間だけ per-monitor DPI）を確かめる |
 
 - **マウス・キーの模擬は、仕様がキー操作・見出しの選択を決めているときだけ**（それも `PostMessage`）。ほかは UIA のパターン。**前面・フォーカスに頼らない操作を第一にする。**
 - 編集できる `DataGridView`・値の確定・2 回目の選択は `references/inputs-and-grids.md`（読めない所は目で見る確認。作りは変えない）。
@@ -80,7 +80,7 @@ Web の E2E（`opentouryo-test-e2e-web`）の Windows Forms 版である。B層�
 
 - **自分のプロセスの最上位の窓ごとに、子孫からクラス `#32770` を探す。** MessageBox は主窓の子孫に出る（**デスクトップ直下だけを探すと拾えず、黙って通る**）。本文は `Text`（`65535`）の `Name`。
 - **予期しないダイアログ**：操作の後に毎回確かめ、出ていたら本文で失敗させる（基盤のエラー画面）。**要素が見つからないときも、出ていればその本文で落とす**（出ている間は主窓が無効）。`[TearDown]` は「いいえ」で閉じてから終える。
-- **期待するダイアログ**（確認）は、出す操作の補助の中だけ：`InvokeAsync` で押す → 待つ → 本文を比べる → ボタンを **AutomationId（OK `1`・キャンセル `2`・はい `6`・いいえ `7`）** で比べ（タイトル バーの `Close` は除く）押す → 閉じるのを待つ。
+- **期待するダイアログ**（確認）は、出す操作の補助の中だけ：`PostMessage` で押す → 待つ → 本文を比べる → ボタンを **AutomationId（OK `1`・キャンセル `2`・はい `6`・いいえ `7`。`Close` は除く）** で押す → 閉じるのを待つ。
 
 ## 画面の遷移と復帰（Form の切り替え）
 
@@ -97,6 +97,7 @@ Web の E2E（`opentouryo-test-e2e-web`）の Windows Forms 版である。B層�
 
 - **流している間、人がデスクトップを操作しない**（入力欄に余分な文字が入った。RDP の復帰・再接続の直後も遅れた）。流しの前後を人に知らせる。
 - **RDP の切断・RDP の窓の最小化では止まらないが、約 2.4 倍遅くなる**（実測：1 件 11.6 秒 → 28 秒）。長い流しは窓を出して待つ。
+- 流すと `ShellExperienceHost` のハンドルが溜まり、減らない。空きメモリが減ったら `opentouryo-dev-environment` 4 節。
 - 画面の数・拡大率で座標がずれる（上の `WindowFromPoint` の DPI）。環境を移したら、色の比べと点の確かめを測り直す。
 - ほかの E2E・組み立て（IIS Express・ポート・CPU の奪い合い）と重ねない。
 - 揺れたら、**仕様の期待の行（完了件数の Assert を含む）で落ちたか**を先に見る。調べていない失敗を「揺れ」と片付けない（未分類で記録し、流し直す）。

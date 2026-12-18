@@ -117,7 +117,8 @@ Copy-Item .\_RepoPaths.csv .\RepoPaths.csv        # 手元の配置が既定と�
    - コンテナの再起動の方針は `restart: "no"`（LocalServicesOnDocker の compose）。**Rancher Desktop・マシンの再起動の後は止まっている**。
 2. **Docker の CLI も繋がらない**：Rancher Desktop が動いていなければ、`rancher_desktop-reboot.bat` を `Start-Process` で起動 → `docker version` が通るまで待つ → 1 へ。
 3. **net48 の Web がログインの先で落ちる**（`StateServer`）：`aspnet_state` が止まっていれば `aspnet_state-stat.bat`（管理者）。
-4. 10 分で戻らない・コンテナや DB が無い：**人に上げて止まる**（作り直さない）。
+4. **空きメモリが減った・カーネルのページプールが数 GB ある**：Windows Forms の E2E（UIA）の流しで `ShellExperienceHost` のハンドルが溜まる（実測：E2E の間だけ約 176 個/分、1 日で約 7 万個・約 6 GB）。E2E が流れていないことを確かめて `Stop-Process -Name ShellExperienceHost -Force`（Windows が起こし直し、メモリは戻る）。
+5. 10 分で戻らない・コンテナや DB が無い：**人に上げて止まる**（作り直さない）。
 
 ## やってはいけないこと
 

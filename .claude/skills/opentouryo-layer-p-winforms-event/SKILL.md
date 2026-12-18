@@ -72,6 +72,9 @@ metadata:
 - **`DoClick()` の中（`UOC_` の中）から別の `DoClick()` を呼ばない**（基盤の計測 `perfRec` が `MyBaseControllerWin` のフィールドで、入れ子にすると上書きされる）。
 - **確認（`MessageBox`）の後に B層を呼ぶボタンは、その `UOC_btn…_Click` の中で確認してから呼ぶ**（隠しボタンは要らない）。`BeginInvoke` で遅らせない——B層の呼び出しが `UOC_AfterAction` の後になり、`UOC_ABEND`・アクセスログの外になる。`BeginInvoke` の中で `MessageBox` を出すのは UI 上も問題がある（作者）。非同期処理から画面に出すなら `opentouryo-richclient-async` の `ExecChangeProgress`・`ShowAsyncMessageBoxWin`。
 - 例外は `UOC_ABEND` の後に基盤が再スローする（`BusinessApplicationException` を除く。`BaseControllerWin`）。`Application.ThreadException` は受け皿として残す。
+- **行のボタン列（`DataGridViewButtonColumn`）から呼ぶ**：`CellContentClick` では押せる行かの判定と行の識別（例：受注 ID）をフィールドに置くだけにし、隠しボタンの `DoClick()` で `UOC_btn…_Click` に渡す（#22 の 38 回目）。
+- **子画面（ダイアログ）は、開くボタンの `UOC_btn…_Click` の中で `ShowDialog(this)` で開き、閉じた後の元画面の再検索・最新化も同じ UOC の中で行う。** 子画面の中の B層は子画面自身の UOC（子 Form の結線）で呼ぶ（どの呼び出しも `UOC_ABEND`・アクセスログ・多重の抑止の範囲に入る）。
+- **多重の抑止の中で `DoEvents` を回す作りなら、成功の後に子画面を閉じる `Close()` は抑止の後に呼ぶ**——抑止の中の `DoEvents` で、積まれた 2 回目の押下が `Button.OnClick` で `DialogResult` を `None` に戻し、子画面が閉じなくなった（実測）。
 
 **★ 接頭辞で自動結線させるコントロールを動的に足すなら、コンストラクタ（`InitializeComponent()` の直後）で足す。`UOC_FormInit` では遅い。**
 基底 `BaseControllerWin.Form_Load` は **接頭辞走査＆結線（`GetCtrlAndSetClickEventHandler2`。1回きり）→ `UOC_CMNFormInit` → `UOC_FormInit`** の順（実ソースで裏取り）。
