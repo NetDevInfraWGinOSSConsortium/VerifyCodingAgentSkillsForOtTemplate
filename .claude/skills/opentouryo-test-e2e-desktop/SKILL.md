@@ -51,7 +51,7 @@ Web の E2E（`opentouryo-test-e2e-web`）の Windows Forms 版である。B層�
 | すること | 使うもの | 実測で分かったこと |
 | --- | --- | --- |
 | 文字の入力 | **`ValuePattern.SetValue`**。入れた後に読んで確かめる | `TextChanged` が起きる。キーの模擬で 1 文字ずつ打たない |
-| ボタンを押す | **`InvokePattern.Invoke()`**。窓が閉じる・ダイアログを出すボタンは**別スレッドで出して戻りを待たない**（`InvokeAsync`） | 同期呼び出しの画面では、**呼び出しの間ブロックし、UIA の読み取り（`IsEnabled` など）も塞がる**。非活性への `Invoke` は `ElementNotEnabledException` |
+| ボタンを押す | **`InvokePattern.Invoke()`**。窓が閉じるボタンは**別スレッドで出して戻りを待たない**（`InvokeAsync`）。**ダイアログを出すボタンは `PostMessage` で押す** | 同期呼び出しの画面では、**呼び出しの間ブロックし、UIA の読み取り（`IsEnabled` など）も塞がる**。非活性への `Invoke` は `ElementNotEnabledException` |
 | ドロップダウンの選択（`DropDownList`） | **ExpandCollapse で開く → 子の `ListItem`（表示の文字が一致）へ `SelectionItem.Select()` → 閉じる** | `AsComboBox().Select`・`Value.SetValue`・矢印キーは選択を起こさない。**`Expand()` は間欠的に無視される → 開くまで呼び直す**（`ExpandRetry`）。開閉でマウスの下の項目が確定しうる → 開閉の前後で選択が変わらないことを確かめる |
 | 一覧（`DataGridView`）を読む | **列見出し**：Table パターンの `ColumnHeaders` の `Name`。**行**：役割が行（`ROLE_SYSTEM_ROW`・名前「行 N」）の子の **LegacyIAccessible の `Value`**（`;` 区切り。NULL は `(Null)`） | `AsDataGridView()`・Grid の `GetItem` は使えない。読みは try で囲む。**列数と `;` の数が合わない行は失敗にする** |
 | 列見出し・リンクの文字・送信中の 2 回目を押す | **`PostMessage`（`WM_LBUTTONDOWN`・`UP`）でハンドルの窓のクライアント座標を押す** | 見出しの `Invoke` は `ColumnHeaderMouseClick` を起こさない。実マウスは隠れると届かない。メッセージは隠れても届き、塞がっていても積まれ、非活性には反応しない |
@@ -107,7 +107,7 @@ Web の E2E（`opentouryo-test-e2e-web`）の Windows Forms 版である。B層�
 - ドロップダウンは `DropDownList`。一覧は**表示する行が一度に見える高さ**にし、表示の後に `ClearSelection()`・`CurrentCell = null`（選択色が色の比べに混ざる）。
 - **列見出しの選択は `MouseDown`・`MouseUp` の対で判断し、処理は `BeginInvoke` で回す**（`ColumnHeaderMouseClick` は再束縛の後に起きないことがあった）。列の境界（前後 6 px・幅が変わったドラッグ）は選択にしない。
 - Enter で動く入力欄は、既定ボタン（`AcceptButton`）に Enter を取られないようにする。
-- **確認の `MessageBox` は、ボタンのハンドラの中で出さず、`BeginInvoke` でメッセージ ループから出す**（UIA の `Invoke` の中で出すと、閉じるまで UIA の読みが時間切れになる）。
+- **確認の `MessageBox` はボタンの UOC の中で出してよい**（E2E は `PostMessage` で押す。`references/dialogs-and-navigation.md`）。テストの都合で `BeginInvoke` へ遅らせない。
 - 一覧から詳細へ行く列は `DataGridViewLinkColumn`（`CellContentClick`）。**E2E はリンクの文字の上を `PostMessage` で押す**（右寄せの列は右端寄り。点は実画面で測る）。
 
 ## Red の落ち方（`TESTING.md` 段 2）

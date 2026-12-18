@@ -65,6 +65,14 @@ metadata:
 載せられる（マルチプル/マルチキャストにも使える）。`MenuItem` は親クラス2 のカスタマイズ不要で、`UOC_FormInit` で
 各 `MenuItem.Click` に共通ハンドラ（`Item_Click`）を結線して使える。
 
+**隠しボタンで B層を呼ぶときの作り**（#22 の 37 回目の実測）：
+- **足し方**：`HiddenButton`（コンストラクタで `Visible = false`）を、`btn` 接頭辞・`TabStop = false` で**コンストラクタで足す**（下の★。`UOC_FormInit` では結線されない）。複数の画面で使うなら、共通の基底フォームに足す口を置く。
+- **引数はフィールドで渡す**：`DoClick()` は引数を渡せない。行の識別などはフィールドに置き、`UOC_btn…_Click` の**先頭で読んで消す**（失敗の後に古い値を残さない）。
+- **入口で判定してから `DoClick()`**：標準のイベントの側で、B層を呼ぶかの判定（多重〔`IsBusy`〕・同じ値・空・重複・検証）を済ませてから、フィールドを設定して `DoClick()` する（呼び出しの間に積まれた 2 回目がフィールドを上書きしない。B層を呼ばない道で `DoClick()` しない）。
+- **`DoClick()` の中（`UOC_` の中）から別の `DoClick()` を呼ばない**（基盤の計測 `perfRec` が `MyBaseControllerWin` のフィールドで、入れ子にすると上書きされる）。
+- **確認（`MessageBox`）の後に B層を呼ぶボタンは、その `UOC_btn…_Click` の中で確認してから呼ぶ**（隠しボタンは要らない）。`BeginInvoke` で遅らせない——B層の呼び出しが `UOC_AfterAction` の後になり、`UOC_ABEND`・アクセスログの外になる。`BeginInvoke` の中で `MessageBox` を出すのは UI 上も問題がある（作者）。非同期処理から画面に出すなら `opentouryo-richclient-async` の `ExecChangeProgress`・`ShowAsyncMessageBoxWin`。
+- 例外は `UOC_ABEND` の後に基盤が再スローする（`BusinessApplicationException` を除く。`BaseControllerWin`）。`Application.ThreadException` は受け皿として残す。
+
 **★ 接頭辞で自動結線させるコントロールを動的に足すなら、コンストラクタ（`InitializeComponent()` の直後）で足す。`UOC_FormInit` では遅い。**
 基底 `BaseControllerWin.Form_Load` は **接頭辞走査＆結線（`GetCtrlAndSetClickEventHandler2`。1回きり）→ `UOC_CMNFormInit` → `UOC_FormInit`** の順（実ソースで裏取り）。
 `UOC_FormInit` の中で `Controls.Add()` したボタンは**走査済みで結線対象にならず、接頭辞 `btn` を付けても押下無反応**（実測：コンストラクタ追加＝結線1／`UOC_FormInit` 追加＝結線0）。

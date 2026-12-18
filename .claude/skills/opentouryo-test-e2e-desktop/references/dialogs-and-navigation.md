@@ -14,7 +14,7 @@ Windows Server 2025 のリモート デスクトップのセッション）で�
 | ボタン | `ControlType.Button`・`Invoke` に対応。**AutomationId：OK = `1`・キャンセル = `2`・はい = `6`・いいえ = `7`**。表示の文字（「はい(Y)」）は言語で変わるので使わない |
 | ほかの子孫 | **実クライアントでは、タイトル バーの `Button`（AutomationId `Close`）**・`Image`（`20`。アイコン）・`TitleBar` も出る（別プロセスの PowerShell の MessageBox では `Close` は出なかった）。**ボタンを数えるときは `Close` を除く** |
 | 出ている間 | 主窓は `IsEnabled == false`。UIA の読み取りは通る（メッセージ ループが回っている） |
-| UIA の Invoke の中で出したとき | **閉じるまで、そのプロセスへの UIA の読みが時間切れ（`Operation timed out`）になる**（ボタンの `Invoke` を、UI スレッドの `MessageBox` が呼び出しの途中のまま塞ぐ）。ダイアログは出ているのに探せない → 画面の側で `BeginInvoke` から出す（下） |
+| UIA の Invoke の中で出したとき | **閉じるまで、そのプロセスへの UIA の読みが時間切れ（`Operation timed out`）になる**（ボタンの `Invoke` を、UI スレッドの `MessageBox` が呼び出しの途中のまま塞ぐ）。ダイアログは出ているのに探せない → ボタンを `PostMessage` で押す（下。作りは変えない） |
 
 .NET の `System.Windows.Automation`（UIA2 の管理 API）では、同じボタンが `Pane` 扱いで Invoke に対応しなかった。FlaUI の UIA3 を使う。
 
@@ -112,27 +112,23 @@ protected void Confirm(string buttonId, string expectedText, bool yes)
 - **確認が二重に出る不具合**は、補助の後の `AssertNoDialog()` で落ちる（閉じた後にもう 1 つ出た）。
 - 数えの確かめ：確認を `YesNoCancel` に壊すと、ボタンが `{2, 6, 7}` になり落ちる。
 
-### 画面の側：確認は `BeginInvoke` から出す
+### 確認を出すボタンは `PostMessage` で押す（作りは変えない）
 
-ボタンのハンドラの中で `MessageBox.Show` を呼ぶと、UIA の `Invoke` で押したときにダイアログが読めない（上の表）。
-**ハンドラは旗を立てて `BeginInvoke` で返し、確認以降をメッセージ ループから回す**（`PostMessage` で押したときは元から読める）。
+ボタンの UOC の中で `MessageBox.Show` を呼ぶ画面を UIA の `Invoke` で押すと、`Invoke` が確認を閉じるまで戻らず、ダイアログが読めない（上の表）。
+**ボタンの窓へ `WM_LBUTTONDOWN`・`WM_LBUTTONUP` を `PostMessage` して押す**と、確認を読める（実測 85〜96 ms。`references/snippets.md` の `PostMessage`）。
+押す前に、ボタンの矩形が空・画面の外でないことを確かめ、分かる文で落とす。
 
-```csharp
-protected void UOC_btnMain1_Click(RcFxEventArgs rcFxEventArgs)
-{
-    if (this.confirmPending || this.IsBusy) return;   // 確認の最中・呼び出しの最中の押下は捨てる
-    this.confirmPending = true;
-    this.BeginInvoke((MethodInvoker)delegate
-    {
-        try { this.RunGuarded(delegate { this.DoDelete(); }); }   // 確認（MessageBox.Show）→ 呼び出し → 結果
-        finally { this.confirmPending = false; }
-    });
-}
-```
+**経緯**：32 回目は、同じ問題を画面の側（確認を `BeginInvoke` でメッセージ ループへ遅らせる）で吸収していた。37 回目に作者の方針
+（E2E で読めるかを作りを選ぶ理由にしない）で、作りを UOC の中の確認へ戻し、E2E の側（押し方）で吸収した。`BeginInvoke` で遅らせると、
+B層の呼び出しが `UOC_ABEND`・アクセスログの外になり（`opentouryo-layer-p-winforms-event`）、`BeginInvoke` の中で `MessageBox` を出すのは UI 上も問題がある。
 
-`RunGuarded` は、規約「WindowsForms」の多重クリックの抑止（呼び出しの間の 2 回目を捨てる）の作り。確認を `RunGuarded` の外で出すと、
-送信中に積まれた 2 回目で確認がもう 1 度出る（送信中の 2 回目のケースで落ちる）。
+## B層の呼び出しが結線を通ったことと、失敗の道（37 回目の実測）
 
+- **アクセスログを読む**：クライアントの exe のフォルダの `ACCESS_2CS.<日付>.log` を `FileShare.ReadWrite` で開いて読むと（アプリが書き込み中でも読める）、
+  B層の呼び出しがフレームワークの結線を通ったこと（`----->`・`<-----` の行。失敗なら `[ERROR]` の行）を確かめられる。
+  隠しボタンの名前を契約にせず、**その画面の見えるボタンの名前を除いた `btn…` の行を数える**。
+- **失敗の注入**：中継で、次の n 件の要求をホストへ送らず HTTP 500 で返す口（既定は無し）を置くと、失敗の道（`UOC_ABEND` の `[ERROR]` 行・
+  呼び出しの間に止めた操作の戻し・失敗の後に古い値を残さないこと）を確かめられる。失敗のときのダイアログの文言・形は、仕様が決めていなければ期待にしない（閉じるのは手順）。
 ## 画面の遷移と復帰（Form の切り替え）
 
 - **窓は遷移の後に必ず `UsableWindow(<Form の Name>)` で取り直す。キャッシュしない**（閉じた窓の要素は `ElementNotAvailable`・古い表示を読む）。
