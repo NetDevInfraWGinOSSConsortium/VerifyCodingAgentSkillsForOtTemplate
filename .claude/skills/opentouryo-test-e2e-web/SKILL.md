@@ -103,6 +103,7 @@ Edge の無い環境（Linux の CI など）だけ、`Channel` を外し、ビ�
 - **Red（`TESTING.md` 段 2）**：まだ無い要素・振る舞いに対し、**`Expect` で落ちる**こと（`PlaywrightException: Locator expected to …`）を見る。
   アプリが起動しない・ログインできない・`net::ERR_…` で落ちるのは Red ではない（先に直す）。
   Red の段では、画面に要素を足さない（id を付けるのは段 4）。
+- **最初から通ったケースの壊す確かめ**（前提で先に落ちない壊し方）は `references/break-checks.md`。
 
 ## データの準備と後始末
 
